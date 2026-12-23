@@ -1,8 +1,21 @@
-# UCSB Econ 177 — Classroom Experiments
+![Econ 177 Auction Lab](docs/readme/banner.png)
 
-A Next.js web app for running live economics experiments in class, with a real-time instructor dashboard.
+A web app for running economics experiments live in class. Students bid on their phones, and the instructor watches the results come in against the theory.
 
-## Experiments
+It is a classroom replication of Prof. Rod Garratt's auction experiments for Econ 177 at UC Santa Barbara.
+
+![Next.js](https://img.shields.io/badge/Next.js-16-000000?style=flat) ![TypeScript](https://img.shields.io/badge/TypeScript-5-3178c6?style=flat) ![Supabase](https://img.shields.io/badge/Supabase-Postgres_and_Auth-1f7a54?style=flat) ![Tailwind CSS](https://img.shields.io/badge/Tailwind_CSS-4-0f766e?style=flat)
+
+## What it does
+
+- **Six experiments**, from sealed-bid auctions to all-pay and common-value auctions.
+- **Live instructor dashboard** with bids, winners, bid/value ratios and Nash equilibrium overlays.
+- **Results for students**, each compared with the equilibrium prediction.
+- **Attendance** by code word, with GPS set to off, optional or required.
+- **Quarters.** Start a new one, export the old data to Excel and keep the archive.
+- **Charts are hand-written SVG**, with no charting library.
+
+## The experiments
 
 ### Experiment 1 — Sealed-Bid Auctions
 Students submit bids across multiple rounds. The instructor dashboard shows all bids, per-round winners, bid/value ratios, and the Nash equilibrium prediction for each auction format.
@@ -65,44 +78,38 @@ Students bid for a $100 bill in an all-pay auction — everyone pays their bid, 
 
 The instructor dashboard shows bid CDF distributions for each group size compared to the Nash equilibrium.
 
-## Student Pages
+## Getting started
 
-| Route | Description |
-|-------|-------------|
-| `/` | Home — experiment selection tabs (Exp 1–6) |
-| `/exp1/[type]` | Sealed-bid auction (8 treatment variants) |
-| `/exp2` | Risk aversion elicitation |
-| `/exp3` | Seller reserve price auction |
-| `/exp4` | Penny jar common-value auction |
-| `/exp5/[variant]` | Oil well auction |
-| `/exp6/[numBidders]` | All-pay auction |
-| `/results` | Personal results and Nash equilibrium comparisons |
-| `/class-results` | Aggregate class data visualizations |
-| `/attendance` | Class attendance sign-in (GPS + code word) |
-| `/export` | Download personal experiment data (CSV/JSON) |
+You need a Supabase project.
 
-## Instructor Dashboard
+1. Run the SQL files in `supabase/` in the Supabase SQL editor: the schema files first (`schema.sql`, `attendance-schema.sql`, `beta-cv-auction-schema.sql`, `experiment3-schema.sql`, `experiment4-schema.sql`, `experiment6-schema.sql`, `risk-aversion-schema.sql`, `settings-schema.sql`), then `quarters-migration.sql`, then `quarter-fixes-migration.sql`.
+2. Create `.env.local` with:
 
-Route: `/instructor` (requires Supabase auth)
+   ```
+   NEXT_PUBLIC_SUPABASE_URL=
+   NEXT_PUBLIC_SUPABASE_ANON_KEY=
+   SUPABASE_SERVICE_ROLE_KEY=
+   ```
 
-- **Exp 1–6 dashboards** — real-time charts, Nash overlays, bid/CDF distributions
-- **Participation tracker** — student-by-student matrix of which experiments each student completed
-- **Attendance log** — timestamped records with GPS verification, filterable by date and perm number
-- **Class schedule settings** — configure meeting times and infer class dates from submission patterns
-- **Quarter management** — create new quarter, bulk data export, data reset
+3. Install and run:
 
-## Stack
+   ```bash
+   npm install
+   npm run dev      # http://localhost:3000
+   npm test
+   ```
 
-- **Next.js** (App Router)
-- **Supabase** (Postgres + Auth)
-- **Tailwind CSS**
-- Custom SVG charts (no charting library)
+The instructor dashboard is at `/instructor` and needs a Supabase Auth user.
 
-## Development
+## Project layout
 
-```bash
-npm install
-npm run dev
-```
+| Path | What is in it |
+|---|---|
+| `src/app/` | Student pages, instructor pages and API routes |
+| `src/components/` | Experiment flows and dashboard charts |
+| `src/lib/` | Auction settings, results and Supabase clients |
+| `supabase/` | SQL schema files |
 
-Open [http://localhost:3000](http://localhost:3000).
+## More
+
+- [All pages](docs/pages.md): student routes and the instructor dashboard
